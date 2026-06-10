@@ -1,0 +1,11 @@
+api:
+  datasource:
+    url: ${API_DATASOURCE_URL}
+    username: ${API_DATASOURCE_USERNAME}
+    password: ${API_DATASOURCE_PASSWORD}
+  batch:
+    base-url: ${API_BATCH_BASE_URL}
+  cors:
+    allowed-origins: ${API_CORS_ALLOWED_ORIGINS}
+  upload:
+    max-file-size-bytes: ${API_MAX_FILE_SIZE_BYTES:10485760}

@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: data-processing-platform-api
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+server:
+  port: 8080
+
+api:
+  upload:
+    max-file-size-bytes: 10485760
+    allowed-mime-types:
+      - text/csv
+      - application/csv
+      - application/json
+  scheduler:
+    enabled: true
