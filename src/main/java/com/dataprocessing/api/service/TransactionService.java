@@ -1,5 +1,6 @@
 package com.dataprocessing.api.service;
 
+import com.dataprocessing.api.dto.transaction.CategorySummary;
 import com.dataprocessing.api.dto.transaction.TransactionResponse;
 import com.dataprocessing.api.dto.transaction.TransactionSummaryResponse;
 import com.dataprocessing.api.model.Transaction;
@@ -47,17 +48,16 @@ public class TransactionService {
         final Map<String, List<Transaction>> byCategory = transactions.stream()
             .collect(Collectors.groupingBy(transaction -> transaction.category() != null ? transaction.category() : "UNCATEGORIZED"));
 
-        final List<TransactionSummaryResponse.CategorySummary> categories = byCategory.entrySet()
-            .stream()
-            .map(entry -> TransactionSummaryResponse.CategorySummary.builder()
+        final List<CategorySummary> categories = byCategory.entrySet().stream()
+            .map(entry -> CategorySummary.builder()
                 .category(entry.getKey())
                 .count((long) entry.getValue().size())
-                .totalAmount(entry.getValue()
-                    .stream()
-                    .map(Transaction::amount)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add))
-                .build())
-            .toList();
+                .totalAmount(
+                    entry.getValue().stream()
+                        .map(Transaction::amount)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add)
+                ).build()
+            ).toList();
 
         return TransactionSummaryResponse.builder()
             .totalTransactions((long) transactions.size())
