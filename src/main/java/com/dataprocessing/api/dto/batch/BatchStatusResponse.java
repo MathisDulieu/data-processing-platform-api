@@ -1,7 +1,10 @@
 package com.dataprocessing.api.dto.batch;
 
+import lombok.Builder;
+
 import java.time.LocalDateTime;
 
+@Builder
 public record BatchStatusResponse(
     String status,
     Integer totalRecords,

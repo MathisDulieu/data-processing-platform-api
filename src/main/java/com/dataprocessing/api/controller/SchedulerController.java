@@ -4,7 +4,6 @@ import com.dataprocessing.api.dto.scheduler.BatchScheduleRequest;
 import com.dataprocessing.api.dto.scheduler.BatchScheduleResponse;
 import com.dataprocessing.api.dto.scheduler.BatchScheduleStatusResponse;
 import com.dataprocessing.api.service.BatchScheduleService;
-import com.dataprocessing.api.service.BatchService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -29,7 +28,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class SchedulerController {
 
     private final BatchScheduleService batchScheduleService;
-    private final BatchService batchService;
 
     @GetMapping
     @Operation(

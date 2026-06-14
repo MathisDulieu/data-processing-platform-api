@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -18,6 +19,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+@ActiveProfiles("test")
 @WebMvcTest(BatchController.class)
 class BatchControllerTest {
 
@@ -49,12 +51,17 @@ class BatchControllerTest {
     @Test
     void shouldReturnBatchStatusResponse() throws Exception {
         // Arrange
-        when(batchService.status()).thenReturn(new BatchStatusResponse(
-            "SUCCESS", 10, 8, 2,
-            LocalDateTime.of(2025, 1, 15, 10, 0),
-            LocalDateTime.of(2025, 1, 15, 10, 5),
-            "anyMessage"
-        ));
+        BatchStatusResponse batchStatusResponse = BatchStatusResponse.builder()
+            .status("SUCCESS")
+            .totalRecords(10)
+            .validRecords(8)
+            .rejectedRecords(2)
+            .startedAt(LocalDateTime.of(2025, 1, 15, 10, 0))
+            .finishedAt(LocalDateTime.of(2025, 1, 15, 10, 5))
+            .message("anyMessage")
+            .build();
+
+        when(batchService.status()).thenReturn(batchStatusResponse);
 
         // Act & Assert
         String expectedJsonResponse = """
