@@ -15,6 +15,7 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Function;
 
 @Slf4j
 @Component
@@ -42,6 +43,12 @@ public class BatchScheduler implements SchedulingConfigurer {
         );
     }
 
+    public void recordExecution(final BatchSchedule schedule, final LocalDateTime executedAt) {
+        lastExecutionAt = executedAt;
+        nextScheduledAt = computeNextExecution(schedule, executedAt);
+        batchScheduleRepository.updateExecutionTimes(schedule.id(), lastExecutionAt, nextScheduledAt);
+    }
+
     private void run() {
         Optional.of(batchSchedulerProperties)
             .filter(props -> Boolean.TRUE.equals(props.enabled()))
@@ -52,13 +59,13 @@ public class BatchScheduler implements SchedulingConfigurer {
 
     private void dispatch(final BatchSchedule schedule) {
         switch (schedule.scheduleType()) {
-            case CRON -> runIfCronMatches(schedule.cronExpression());
-            case FIXED_DELAY -> runIfDelayElapsed(schedule.fixedDelayMs());
+            case CRON -> runIfCronMatches(schedule.id(), schedule.cronExpression());
+            case FIXED_DELAY -> runIfDelayElapsed(schedule.id(), schedule.fixedDelayMs());
             default -> log.warn("Unknown schedule type: {}", schedule.scheduleType());
         }
     }
 
-    private void runIfCronMatches(final String cronExpression) {
+    private void runIfCronMatches(final Long scheduleId, final String cronExpression) {
         final LocalDateTime now = LocalDateTime.now().withNano(0);
         final CronExpression cron = CronExpression.parse(cronExpression);
 
@@ -67,16 +74,15 @@ public class BatchScheduler implements SchedulingConfigurer {
         }
 
         if (now.equals(nextScheduledAt)) {
-            executeAndReschedule(cron, now);
+            executeAndReschedule(scheduleId, cron, now);
         } else if (now.isAfter(nextScheduledAt)) {
             logLateExecution(now);
-            executeAndReschedule(cron, now);
+            executeAndReschedule(scheduleId, cron, now);
         }
     }
 
-    private void executeAndReschedule(final CronExpression cron, final LocalDateTime now) {
-        execute();
-        nextScheduledAt = cron.next(now);
+    private void executeAndReschedule(final Long scheduleId, final CronExpression cron, final LocalDateTime now) {
+        execute(scheduleId, afterRun -> cron.next(now));
     }
 
     private void logLateExecution(final LocalDateTime now) {
@@ -84,28 +90,38 @@ public class BatchScheduler implements SchedulingConfigurer {
         log.warn("Late execution ({}s late) for scheduled at {}", secondsLate, nextScheduledAt);
     }
 
-    private void runIfDelayElapsed(final long fixedDelayMs) {
+    private void runIfDelayElapsed(final Long scheduleId, final long fixedDelayMs) {
         Optional.ofNullable(lastExecutionAt)
             .map(last -> Duration.between(last, LocalDateTime.now()).toMillis())
             .filter(elapsed -> elapsed >= fixedDelayMs)
             .ifPresentOrElse(
-                elapsed -> execute(),
+                elapsed -> execute(scheduleId, afterRun -> afterRun.plus(Duration.ofMillis(fixedDelayMs))),
                 () -> Optional.ofNullable(lastExecutionAt).ifPresentOrElse(
                     last -> log.debug("Batch scheduler delay not elapsed, skipping"),
-                    this::execute
+                    () -> execute(scheduleId, afterRun -> afterRun.plus(Duration.ofMillis(fixedDelayMs)))
                 )
             );
     }
 
-    private void execute() {
+    private LocalDateTime computeNextExecution(final BatchSchedule schedule, final LocalDateTime executedAt) {
+        return switch (schedule.scheduleType()) {
+            case CRON -> CronExpression.parse(schedule.cronExpression()).next(executedAt.withNano(0));
+            case FIXED_DELAY -> executedAt.plus(Duration.ofMillis(schedule.fixedDelayMs()));
+            default -> null;
+        };
+    }
+
+    private void execute(final Long scheduleId, final Function<LocalDateTime, LocalDateTime> nextExecutionResolver) {
         if (!running.compareAndSet(false, true)) {
             log.warn("Batch already running, skipping trigger at {}", LocalDateTime.now());
             return;
         }
         try {
             log.info("Batch scheduler triggered at {}", LocalDateTime.now());
-            lastExecutionAt = LocalDateTime.now();
             batchClient.run();
+            lastExecutionAt = LocalDateTime.now();
+            nextScheduledAt = nextExecutionResolver.apply(lastExecutionAt);
+            batchScheduleRepository.updateExecutionTimes(scheduleId, lastExecutionAt, nextScheduledAt);
             log.info("Batch scheduler completed at {}", LocalDateTime.now());
         } finally {
             running.set(false);

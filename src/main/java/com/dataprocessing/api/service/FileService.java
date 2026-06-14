@@ -7,6 +7,8 @@ import com.dataprocessing.api.dto.file.FileUploadResponse;
 import com.dataprocessing.api.exception.FileNotFoundException;
 import com.dataprocessing.api.exception.UnsupportedFileTypeException;
 import com.dataprocessing.api.model.UploadedFile;
+import com.dataprocessing.api.repository.RejectedTransactionRepository;
+import com.dataprocessing.api.repository.TransactionRepository;
 import com.dataprocessing.api.repository.UploadedFileRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -23,6 +25,8 @@ public class FileService {
     private static final String FAILED = "FAILED";
 
     private final UploadedFileRepository uploadedFileRepository;
+    private final TransactionRepository transactionRepository;
+    private final RejectedTransactionRepository rejectedTransactionRepository;
     private final ApiProperties apiProperties;
 
     public FileUploadResponse upload(final MultipartFile file) {
@@ -65,8 +69,8 @@ public class FileService {
             .mimeType(uploadedFile.mimeType())
             .status(uploadedFile.status())
             .uploadedAt(uploadedFile.uploadedAt())
-            .transactionCount(0L)
-            .rejectedTransactionCount(0L)
+            .transactionCount(transactionRepository.countByUploadedFileId(id))
+            .rejectedTransactionCount(rejectedTransactionRepository.countByUploadedFileId(id))
             .build();
     }
 

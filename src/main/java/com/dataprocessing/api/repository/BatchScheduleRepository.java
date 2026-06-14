@@ -17,6 +17,7 @@ public class BatchScheduleRepository {
 
     private static final String SELECT_CURRENT = "SELECT id, enabled, schedule_type, cron_expression, fixed_delay_ms, last_execution_at, next_execution_at, created_at, updated_at FROM batch_schedules LIMIT 1";
     private static final String UPDATE = "UPDATE batch_schedules SET enabled = ?, schedule_type = ?, cron_expression = ?, fixed_delay_ms = ?, updated_at = NOW() WHERE id = ?";
+    private static final String UPDATE_EXECUTION_TIMES = "UPDATE batch_schedules SET last_execution_at = ?, next_execution_at = ?, updated_at = NOW() WHERE id = ?";
 
     private final JdbcTemplate jdbcTemplate;
 
@@ -26,6 +27,15 @@ public class BatchScheduleRepository {
 
     public void update(final BatchSchedule batchSchedule) {
         jdbcTemplate.update(UPDATE, batchSchedule.enabled(), batchSchedule.scheduleType(), batchSchedule.cronExpression(), batchSchedule.fixedDelayMs(), batchSchedule.id());
+    }
+
+    public void updateExecutionTimes(final Long id, final LocalDateTime lastExecutionAt, final LocalDateTime nextExecutionAt) {
+        jdbcTemplate.update(
+            UPDATE_EXECUTION_TIMES,
+            lastExecutionAt != null ? Timestamp.valueOf(lastExecutionAt) : null,
+            nextExecutionAt != null ? Timestamp.valueOf(nextExecutionAt) : null,
+            id
+        );
     }
 
     private Optional<BatchSchedule> mapResultSet(final ResultSet rs) throws SQLException {

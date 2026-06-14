@@ -3,6 +3,7 @@ package com.dataprocessing.api.service;
 import com.dataprocessing.api.dto.transaction.CategorySummary;
 import com.dataprocessing.api.dto.transaction.TransactionResponse;
 import com.dataprocessing.api.dto.transaction.TransactionSummaryResponse;
+import com.dataprocessing.api.exception.TransactionNotFoundException;
 import com.dataprocessing.api.model.Transaction;
 import com.dataprocessing.api.repository.TransactionRepository;
 import lombok.RequiredArgsConstructor;
@@ -28,7 +29,7 @@ public class TransactionService {
 
     public TransactionResponse findById(final Long id) {
         final Transaction transaction = transactionRepository.findById(id)
-            .orElseThrow(() -> new IllegalArgumentException("Transaction not found with id: " + id));
+            .orElseThrow(() -> new TransactionNotFoundException(id));
 
         return this.toResponse(transaction);
     }

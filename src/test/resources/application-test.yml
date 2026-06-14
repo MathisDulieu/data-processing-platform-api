@@ -1,0 +1,10 @@
+api:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/test
+    username: test
+    password: test
+  batch:
+    base-url: http://localhost:8081
+  cors:
+    allowed-origins:
+      - http://localhost:5173

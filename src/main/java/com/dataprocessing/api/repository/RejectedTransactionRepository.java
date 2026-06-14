@@ -18,6 +18,7 @@ public class RejectedTransactionRepository {
 
     private static final String SELECT_ALL = "SELECT id, import_log_id, reference, field, reason, rejected_at FROM rejected_transactions ORDER BY rejected_at DESC";
     private static final String SELECT_BY_ID = "SELECT id, import_log_id, reference, field, reason, rejected_at FROM rejected_transactions WHERE id = ?";
+    private static final String COUNT_BY_UPLOADED_FILE_ID = "SELECT COUNT(*) FROM rejected_transactions rt JOIN import_logs il ON rt.import_log_id = il.id WHERE il.uploaded_file_id = ?";
 
     private final JdbcTemplate jdbcTemplate;
 
@@ -27,6 +28,10 @@ public class RejectedTransactionRepository {
 
     public Optional<RejectedTransaction> findById(final Long id) {
         return jdbcTemplate.query(SELECT_BY_ID, this::mapResultSet, id);
+    }
+
+    public long countByUploadedFileId(final Long uploadedFileId) {
+        return jdbcTemplate.queryForObject(COUNT_BY_UPLOADED_FILE_ID, Long.class, uploadedFileId);
     }
 
     private Optional<RejectedTransaction> mapResultSet(final ResultSet rs) throws SQLException {

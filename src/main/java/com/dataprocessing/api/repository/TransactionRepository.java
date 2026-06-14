@@ -18,6 +18,7 @@ public class TransactionRepository {
 
     private static final String SELECT_ALL = "SELECT id, reference, label, amount, currency, date, category, uploaded_file_id, created_at FROM transactions ORDER BY date DESC";
     private static final String SELECT_BY_ID = "SELECT id, reference, label, amount, currency, date, category, uploaded_file_id, created_at FROM transactions WHERE id = ?";
+    private static final String COUNT_BY_UPLOADED_FILE_ID = "SELECT COUNT(*) FROM transactions WHERE uploaded_file_id = ?";
 
     private final JdbcTemplate jdbcTemplate;
 
@@ -27,6 +28,10 @@ public class TransactionRepository {
 
     public Optional<Transaction> findById(final Long id) {
         return jdbcTemplate.query(SELECT_BY_ID, this::mapResultSet, id);
+    }
+
+    public long countByUploadedFileId(final Long uploadedFileId) {
+        return jdbcTemplate.queryForObject(COUNT_BY_UPLOADED_FILE_ID, Long.class, uploadedFileId);
     }
 
     private Optional<Transaction> mapResultSet(final ResultSet rs) throws SQLException {

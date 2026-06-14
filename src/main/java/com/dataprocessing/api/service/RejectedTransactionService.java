@@ -1,7 +1,6 @@
 package com.dataprocessing.api.service;
 
 import com.dataprocessing.api.dto.rejected.RejectedTransactionResponse;
-import com.dataprocessing.api.dto.rejected.RetryRejectedTransactionRequest;
 import com.dataprocessing.api.exception.RejectedTransactionNotFoundException;
 import com.dataprocessing.api.model.RejectedTransaction;
 import com.dataprocessing.api.repository.RejectedTransactionRepository;
@@ -29,17 +28,6 @@ public class RejectedTransactionService {
             .orElseThrow(() -> new RejectedTransactionNotFoundException(id));
 
         return this.toResponse(rejectedTransaction);
-    }
-
-    public void retry(final Long id, final RetryRejectedTransactionRequest request) {
-        final RejectedTransaction rejectedTransaction = rejectedTransactionRepository.findById(id)
-            .orElseThrow(() -> new RejectedTransactionNotFoundException(id));
-
-        if (!rejectedTransaction.reference().equals(request.reference())) {
-            throw new IllegalArgumentException("Rejected transaction reference does not match request reference");
-        }
-
-        throw new IllegalArgumentException("Retry requires source file resolution from import log and is not available yet");
     }
 
     private RejectedTransactionResponse toResponse(final RejectedTransaction rejectedTransaction) {

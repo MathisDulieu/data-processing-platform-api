@@ -1,6 +1,5 @@
 package com.dataprocessing.api.controller;
 
-import com.dataprocessing.api.dto.batch.BatchRunResponse;
 import com.dataprocessing.api.dto.scheduler.BatchScheduleRequest;
 import com.dataprocessing.api.dto.scheduler.BatchScheduleResponse;
 import com.dataprocessing.api.dto.scheduler.BatchScheduleStatusResponse;
@@ -15,7 +14,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -75,17 +73,4 @@ public class SchedulerController {
         return ResponseEntity.ok(batchScheduleService.disable());
     }
 
-    @PostMapping("/run-now")
-    @Operation(
-        summary = "Run batch immediately",
-        description = "Triggers an immediate batch execution regardless of scheduler configuration."
-    )
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Batch executed successfully"),
-        @ApiResponse(responseCode = "503", description = "Batch service is unavailable"),
-        @ApiResponse(responseCode = "500", description = "Internal server error")
-    })
-    public ResponseEntity<BatchRunResponse> runNow() {
-        return ResponseEntity.ok(batchService.run());
-    }
 }

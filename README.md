@@ -83,7 +83,6 @@ mvn test
 |---|---|---|
 | `GET` | `/rejected-transactions` | List rejected transactions |
 | `GET` | `/rejected-transactions/{id}` | Get rejected transaction details |
-| `PUT` | `/rejected-transactions/{id}/retry` | Mark source file as retryable after correction |
 
 ## Local configuration
 

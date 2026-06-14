@@ -62,6 +62,12 @@ public class ApiExceptionHandler {
         return ResponseEntity.badRequest().body(validationErrorResponse);
     }
 
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ErrorResponse> handleIllegalArgument(final IllegalArgumentException exception) {
+        final ErrorResponse errorResponse = ErrorResponse.of(HttpStatus.BAD_REQUEST.value(), exception.getMessage());
+        return ResponseEntity.badRequest().body(errorResponse);
+    }
+
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<ErrorResponse> handleConstraintViolation(final ConstraintViolationException exception) {
         final ErrorResponse errorResponse = ErrorResponse.of(HttpStatus.BAD_REQUEST.value(), exception.getMessage());
@@ -72,6 +78,12 @@ public class ApiExceptionHandler {
     public ResponseEntity<ErrorResponse> handleGeneric(final Exception exception) {
         final ErrorResponse errorResponse = ErrorResponse.of(HttpStatus.INTERNAL_SERVER_ERROR.value(), exception.getMessage());
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorResponse);
+    }
+
+    @ExceptionHandler(TransactionNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleTransactionNotFound(final TransactionNotFoundException exception) {
+        final ErrorResponse errorResponse = ErrorResponse.of(HttpStatus.NOT_FOUND.value(), exception.getMessage());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
     }
 
     private ValidationFieldError toValidationError(final FieldError fieldError) {
