@@ -1,6 +1,9 @@
 spring:
   main:
     lazy-initialization: true
+  sql:
+    init:
+      mode: always
 
 api:
   datasource:

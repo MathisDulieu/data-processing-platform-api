@@ -85,13 +85,6 @@ public class FileService {
         uploadedFileRepository.delete(id);
     }
 
-    public void markAsRetry(final Long id) {
-        uploadedFileRepository.findById(id)
-            .orElseThrow(() -> new FileNotFoundException(id));
-
-        uploadedFileRepository.updateStatus(id, "RETRY");
-    }
-
     private void validate(final MultipartFile file) {
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("Uploaded file must not be empty");

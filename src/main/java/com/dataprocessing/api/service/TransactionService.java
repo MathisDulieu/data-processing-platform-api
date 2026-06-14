@@ -37,34 +37,40 @@ public class TransactionService {
     public TransactionSummaryResponse summary() {
         final List<Transaction> transactions = transactionRepository.findAll();
 
-        final BigDecimal totalAmount = transactions.stream()
+        return TransactionSummaryResponse.builder()
+            .totalTransactions((long) transactions.size())
+            .totalAmount(this.computeTotalAmount(transactions))
+            .currencies(this.computeCurrencies(transactions))
+            .categories(this.computeCategories(transactions))
+            .build();
+    }
+
+    private BigDecimal computeTotalAmount(final List<Transaction> transactions) {
+        return transactions.stream()
             .map(Transaction::amount)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
 
-        final List<String> currencies = transactions.stream()
+    private List<String> computeCurrencies(final List<Transaction> transactions) {
+        return transactions.stream()
             .map(Transaction::currency)
             .distinct()
             .toList();
+    }
 
-        final Map<String, List<Transaction>> byCategory = transactions.stream()
-            .collect(Collectors.groupingBy(transaction -> transaction.category() != null ? transaction.category() : "UNCATEGORIZED"));
+    private List<CategorySummary> computeCategories(final List<Transaction> transactions) {
+        return transactions.stream()
+            .collect(Collectors.groupingBy(transaction -> transaction.category() != null ? transaction.category() : "UNCATEGORIZED"))
+            .entrySet().stream()
+            .map(this::toCategorySummary)
+            .toList();
+    }
 
-        final List<CategorySummary> categories = byCategory.entrySet().stream()
-            .map(entry -> CategorySummary.builder()
-                .category(entry.getKey())
-                .count((long) entry.getValue().size())
-                .totalAmount(
-                    entry.getValue().stream()
-                        .map(Transaction::amount)
-                        .reduce(BigDecimal.ZERO, BigDecimal::add)
-                ).build()
-            ).toList();
-
-        return TransactionSummaryResponse.builder()
-            .totalTransactions((long) transactions.size())
-            .totalAmount(totalAmount)
-            .currencies(currencies)
-            .categories(categories)
+    private CategorySummary toCategorySummary(final Map.Entry<String, List<Transaction>> entry) {
+        return CategorySummary.builder()
+            .category(entry.getKey())
+            .count((long) entry.getValue().size())
+            .totalAmount(this.computeTotalAmount(entry.getValue()))
             .build();
     }
 

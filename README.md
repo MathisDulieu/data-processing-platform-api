@@ -40,7 +40,6 @@ mvn test
 - List processed transactions
 - Expose dashboard summary data
 - List rejected transactions
-- Allow failed files to be retried
 
 ## Endpoints
 

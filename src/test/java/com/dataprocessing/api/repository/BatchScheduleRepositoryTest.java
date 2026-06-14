@@ -21,7 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class BatchScheduleRepositoryTest {
 
     @Autowired
-    private BatchScheduleRepository repository;
+    private BatchScheduleRepository batchScheduleRepository;
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -39,7 +39,7 @@ class BatchScheduleRepositoryTest {
         // Arrange
 
         // Act
-        Optional<BatchSchedule> batchSchedule = repository.findCurrent();
+        Optional<BatchSchedule> batchSchedule = batchScheduleRepository.findCurrent();
 
         // Assert
         assertThat(batchSchedule).isPresent();
@@ -60,7 +60,7 @@ class BatchScheduleRepositoryTest {
         jdbcTemplate.execute("TRUNCATE TABLE batch_schedules RESTART IDENTITY CASCADE");
 
         // Act
-        Optional<BatchSchedule> batchSchedule = repository.findCurrent();
+        Optional<BatchSchedule> batchSchedule = batchScheduleRepository.findCurrent();
 
         // Assert
         assertThat(batchSchedule).isEmpty();
@@ -78,10 +78,10 @@ class BatchScheduleRepositoryTest {
             .build();
 
         // Act
-        repository.update(updatedSchedule);
+        batchScheduleRepository.update(updatedSchedule);
 
         // Assert
-        Optional<BatchSchedule> batchSchedule = repository.findCurrent();
+        Optional<BatchSchedule> batchSchedule = batchScheduleRepository.findCurrent();
 
         assertThat(batchSchedule).isPresent();
         assertThat(batchSchedule.get().enabled()).isFalse();
@@ -97,10 +97,10 @@ class BatchScheduleRepositoryTest {
         LocalDateTime nextExecutionAt = LocalDateTime.of(2025, 1, 16, 10, 0);
 
         // Act
-        repository.updateExecutionTimes(scheduleId, lastExecutionAt, nextExecutionAt);
+        batchScheduleRepository.updateExecutionTimes(scheduleId, lastExecutionAt, nextExecutionAt);
 
         // Assert
-        Optional<BatchSchedule> batchSchedule = repository.findCurrent();
+        Optional<BatchSchedule> batchSchedule = batchScheduleRepository.findCurrent();
 
         assertThat(batchSchedule).isPresent();
         assertThat(batchSchedule.get().lastExecutionAt()).isEqualTo(lastExecutionAt);

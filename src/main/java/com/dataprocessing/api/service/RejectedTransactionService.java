@@ -14,7 +14,6 @@ import java.util.List;
 public class RejectedTransactionService {
 
     private final RejectedTransactionRepository rejectedTransactionRepository;
-    private final FileService fileService;
 
     public List<RejectedTransactionResponse> findAll() {
         return rejectedTransactionRepository.findAll()
