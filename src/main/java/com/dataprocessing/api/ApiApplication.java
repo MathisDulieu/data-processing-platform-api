@@ -31,7 +31,7 @@ public class ApiApplication {
 
     @PostConstruct
     void steUtcTimeZone() {
-        TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
-        log.info("ApiApplication running in UTC timezone at : {}", new Date());
+        TimeZone.setDefault(TimeZone.getTimeZone("Europe/Paris"));
+        log.info("ApiApplication running in Europe/Paris timezone at : {}", new Date());
     }
 }
